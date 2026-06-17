@@ -1,4 +1,4 @@
-e# --- Base image ---
+# --- Base image ---
 FROM node:20-alpine
 
 WORKDIR /app
