@@ -1,7 +1,7 @@
 {
   "name": "doc-ai-dashboard",
   "version": "0.1.0",
-  "description": "Document summarization and Q&A with AI. Part 1: authentication and dashboard shell.",
+  "description": "Document summarization and Q&A with AI. Part 2: Scan — upload a document and get an AI summary via LiteLLM.",
   "type": "module",
   "main": "src/infrastructure/http/server.js",
   "scripts": {
