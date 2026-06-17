@@ -159,3 +159,85 @@ body {
 
 .empty-state h2 { font-size: 1.25rem; margin-bottom: 8px; }
 .empty-state p { color: var(--muted); }
+
+/* ---------- Top nav ---------- */
+.nav { display: flex; gap: 8px; }
+
+.nav-item {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nav-item:hover { background: #f1f5f9; color: var(--text); }
+.nav-item.active { color: var(--primary); background: rgba(79, 70, 229, 0.08); }
+
+/* ---------- Scan panel ---------- */
+.scan-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+}
+
+.scan-panel h2 { font-size: 1.25rem; margin-bottom: 4px; }
+.scan-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+.scan-form { max-width: 480px; }
+
+.select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.scan-form input[type="file"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.select:focus,
+.scan-form input[type="file"]:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.btn-inline { width: auto; padding: 12px 24px; }
+
+.scan-result {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+
+.scan-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.scan-result-head h3 { font-size: 1.05rem; }
+.scan-meta { color: var(--muted); font-size: 0.8rem; }
+
+.summary-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.95rem;
+  color: var(--text);
+}
