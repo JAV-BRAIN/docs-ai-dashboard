@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { authRoutes } from './routes/authRoutes.js';
+import { chatRoutes } from './routes/chatRoutes.js';
 import { makeAuthenticate } from './middleware/authenticate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -15,9 +16,10 @@ const publicDir = path.resolve(__dirname, '../../../public');
  *
  * @param {object} deps
  * @param {import('./controllers/AuthController.js').AuthController} deps.authController
+ * @param {import('./controllers/ChatController.js').ChatController} deps.chatController
  * @param {import('../../application/ports/TokenService.js').TokenService} deps.tokenService
  */
-export function createApp({ authController, tokenService }) {
+export function createApp({ authController, chatController, tokenService }) {
   const app = express();
 
   app.use(express.json());
@@ -29,6 +31,7 @@ export function createApp({ authController, tokenService }) {
 
   // --- API ---
   app.use('/api/auth', authRoutes({ authController, authenticate: authenticateApi }));
+  app.use('/api/chat', chatRoutes({ chatController, authenticate: authenticateApi }));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
   // --- Pages ---

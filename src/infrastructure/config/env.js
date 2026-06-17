@@ -26,6 +26,11 @@ export const config = {
     email: process.env.SEED_USER_EMAIL ?? 'admin@example.com',
     password: process.env.SEED_USER_PASSWORD ?? 'admin123',
     name: process.env.SEED_USER_NAME ?? 'Admin'
+  },
+  litellm: {
+    apiKey: process.env.LITELLM_API_KEY ?? '',
+    baseURL: process.env.LITELLM_BASE_URL ?? 'https://javbrain-litellm.up.railway.app/',
+    model: process.env.LITELLM_MODEL ?? 'claude-sonnet-4-6',
   }
 };
 
