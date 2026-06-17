@@ -1,10 +1,14 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
+import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { authRoutes } from './routes/authRoutes.js';
+import { scanRoutes } from './routes/scanRoutes.js';
 import { makeAuthenticate } from './middleware/authenticate.js';
+
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '../../../public');
@@ -17,11 +21,17 @@ const publicDir = path.resolve(__dirname, '../../../public');
  * @param {import('./controllers/AuthController.js').AuthController} deps.authController
  * @param {import('../../application/ports/TokenService.js').TokenService} deps.tokenService
  */
-export function createApp({ authController, tokenService }) {
+export function createApp({ authController, scanController, tokenService }) {
   const app = express();
 
   app.use(express.json());
   app.use(cookieParser());
+
+  // In-memory uploads: the buffer is parsed and discarded, never written to disk.
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_UPLOAD_BYTES }
+  });
 
   // Page guard: redirect to login instead of returning JSON 401.
   const authenticatePage = makeAuthenticate({ tokenService }, { redirect: true });
@@ -29,6 +39,7 @@ export function createApp({ authController, tokenService }) {
 
   // --- API ---
   app.use('/api/auth', authRoutes({ authController, authenticate: authenticateApi }));
+  app.use('/api/scan', scanRoutes({ scanController, authenticate: authenticateApi, upload }));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
   // --- Pages ---
@@ -42,6 +53,17 @@ export function createApp({ authController, tokenService }) {
 
   // Static assets (css/js). Served after page routes so "/" stays the login.
   app.use(express.static(publicDir));
+
+  // Centralized error handler: keep responses JSON (not Express' default HTML)
+  // and translate multer's upload errors to proper status codes.
+  app.use((err, _req, res, _next) => {
+    if (err instanceof multer.MulterError) {
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return res.status(status).json({ error: err.message });
+    }
+    console.error(err);
+    return res.status(500).json({ error: 'Internal server error' });
+  });
 
   return app;
 }
