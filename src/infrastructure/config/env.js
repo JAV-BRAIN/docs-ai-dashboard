@@ -26,10 +26,23 @@ export const config = {
     email: process.env.SEED_USER_EMAIL ?? 'admin@example.com',
     password: process.env.SEED_USER_PASSWORD ?? 'admin123',
     name: process.env.SEED_USER_NAME ?? 'Admin'
+  },
+  litellm: {
+    // OpenAI-compatible LiteLLM proxy. The API key MUST come from the
+    // environment — never commit it.
+    baseUrl: process.env.LITELLM_BASE_URL ?? 'https://javbrain-litellm.up.railway.app',
+    apiKey: process.env.LITELLM_API_KEY ?? '',
+    defaultModel: process.env.LITELLM_MODEL ?? 'gpt-4o-mini',
+    allowedModels: ['gpt-4o', 'gpt-4o-mini']
   }
 };
 
 if (config.nodeEnv === 'production' && config.jwt.secret === 'dev-insecure-secret-change-me') {
   // Fail loud rather than ship a known secret to production.
   throw new Error('JWT_SECRET must be set in production');
+}
+
+if (config.nodeEnv === 'production' && !config.litellm.apiKey) {
+  // The scan feature is useless without it; fail loud at boot, not per request.
+  throw new Error('LITELLM_API_KEY must be set in production');
 }

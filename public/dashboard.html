@@ -10,6 +10,9 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">DocAI</div>
+      <nav class="nav">
+        <button id="nav-scan" class="nav-item" type="button">Scan</button>
+      </nav>
       <div class="user">
         <span id="user-email">…</span>
         <button id="logout" class="btn-ghost">Log out</button>
@@ -17,9 +20,71 @@
     </header>
 
     <main class="content">
-      <div class="empty-state">
+      <div class="empty-state" id="empty-state">
         <h2>Your workspace is empty</h2>
-        <p>Document summarization and Q&amp;A are coming soon.</p>
+        <p>Use <strong>Scan</strong> to summarize a document with AI.</p>
+      </div>
+
+      <div class="workspace" id="workspace" hidden>
+
+        <!-- Left: scan form + result -->
+        <section class="scan-panel" id="scan-panel">
+          <h2>Scan a document</h2>
+          <p class="scan-sub">Upload a .txt, .pdf or .docx file and get an AI summary.</p>
+
+          <form id="scan-form" class="scan-form">
+            <div class="field">
+              <label for="model">Model</label>
+              <select id="model" name="model" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="document">Document</label>
+              <input
+                type="file"
+                id="document"
+                name="document"
+                accept=".txt,.md,.pdf,.docx"
+                required
+              />
+            </div>
+
+            <div class="error" id="scan-error"></div>
+
+            <button type="submit" id="scan-submit" class="btn btn-inline">Summarize</button>
+          </form>
+
+          <div class="scan-result" id="scan-result" hidden>
+            <div class="scan-result-head">
+              <h3>Summary</h3>
+              <span class="scan-meta" id="scan-meta"></span>
+            </div>
+            <div class="summary-text" id="summary-text"></div>
+          </div>
+        </section>
+
+        <!-- Right: chat panel -->
+        <section class="chat-panel" id="chat-panel">
+          <div class="chat-header">
+            <h3>Ask about this document</h3>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-hint">Scan a document first, then ask me anything about it.</div>
+          </div>
+
+          <form class="chat-input-area" id="chat-form">
+            <input
+              type="text"
+              id="chat-input"
+              class="chat-input"
+              placeholder="Ask a question about the document…"
+              autocomplete="off"
+              disabled
+            />
+            <button type="submit" id="chat-submit" class="btn btn-inline" disabled>Send</button>
+          </form>
+        </section>
+
       </div>
     </main>
   </div>

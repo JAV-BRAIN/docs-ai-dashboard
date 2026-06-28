@@ -1,4 +1,4 @@
-e# --- Base image ---
+# --- Base image ---
 FROM node:20-alpine
 
 WORKDIR /app
@@ -10,7 +10,6 @@ RUN npm install --omit=dev
 # Copy the rest of the source.
 COPY . .
 
-ENV NODE_ENV=production
 EXPOSE 3000
 
 CMD ["node", "src/infrastructure/http/server.js"]

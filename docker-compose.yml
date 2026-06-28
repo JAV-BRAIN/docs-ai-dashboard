@@ -3,6 +3,9 @@ services:
     build: .
     ports:
       - "3000:3000"
+    # Loads every KEY=VALUE from the local .env into the container.
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -15,6 +18,9 @@ services:
       DB_NAME: docai
       SEED_USER_EMAIL: ${SEED_USER_EMAIL:-admin@example.com}
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-admin123}
+      LITELLM_BASE_URL: ${LITELLM_BASE_URL:-https://javbrain-litellm.up.railway.app}
+      LITELLM_API_KEY: ${LITELLM_API_KEY:?set LITELLM_API_KEY in your environment}
+      LITELLM_MODEL: ${LITELLM_MODEL:-gpt-4o-mini}
     depends_on:
       db:
         condition: service_healthy
