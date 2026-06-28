@@ -25,7 +25,7 @@ export class AuthController {
       res.cookie(config.jwt.cookieName, token, {
         httpOnly: true,                              // JS in the browser cannot read it -> mitigates XSS token theft
         sameSite: 'lax',                             // basic CSRF protection
-        secure: config.nodeEnv === 'production',     // HTTPS-only in prod
+        secure: req.secure || req.headers['x-forwarded-proto'] === 'https', // only over actual HTTPS
         maxAge: 24 * 60 * 60 * 1000
       });
 

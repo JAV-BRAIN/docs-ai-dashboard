@@ -1,33 +1,96 @@
-// ---------- DOM refs ----------
-const userEmail = document.getElementById('user-email');
-const logoutBtn = document.getElementById('logout');
+// ─── i18n ────────────────────────────────────────────────────
+const translations = {
+  en: {
+    navScan:         'Scan',
+    logout:          'Log out',
+    scanTitle:       'Scan a document',
+    scanSub:         'Upload a .txt, .md or .docx file and get an AI summary.',
+    modelLabel:      'Model',
+    documentLabel:   'Document',
+    summarizeBtn:    'Summarize',
+    summarizingBtn:  'Summarizing…',
+    summaryTitle:    'Summary',
+    chatTitle:       'Ask about this document',
+    chatHint:        'Scan a document first, then ask me anything about it.',
+    chatPlaceholder: 'Ask a question about the document…',
+    sendBtn:         'Send',
+    chooseFile:      'Please choose a document to scan.',
+    serverError:     'Could not reach the server. Please try again.',
+    thinkingMsg:     'Thinking…',
+    somethingWrong:  'Something went wrong. Please try again.',
+  },
+  es: {
+    navScan:         'Escanear',
+    logout:          'Salir',
+    scanTitle:       'Escanear un documento',
+    scanSub:         'Subí un .txt, .md o .docx y obtené un resumen con IA.',
+    modelLabel:      'Modelo',
+    documentLabel:   'Documento',
+    summarizeBtn:    'Resumir',
+    summarizingBtn:  'Resumiendo…',
+    summaryTitle:    'Resumen',
+    chatTitle:       'Preguntá sobre este documento',
+    chatHint:        'Primero escaneá un documento y luego haceme preguntas sobre él.',
+    chatPlaceholder: 'Hacé una pregunta sobre el documento…',
+    sendBtn:         'Enviar',
+    chooseFile:      'Por favor elegí un documento para escanear.',
+    serverError:     'No se pudo conectar al servidor. Intentá de nuevo.',
+    thinkingMsg:     'Pensando…',
+    somethingWrong:  'Algo salió mal. Intentá de nuevo.',
+  },
+};
 
-const navScan = document.getElementById('nav-scan');
-const emptyState = document.getElementById('empty-state');
-const workspace = document.getElementById('workspace');
+let lang = localStorage.getItem('docai-lang') || 'en';
 
-const scanForm = document.getElementById('scan-form');
-const modelSelect = document.getElementById('model');
-const fileInput = document.getElementById('document');
-const scanError = document.getElementById('scan-error');
-const scanSubmit = document.getElementById('scan-submit');
-const scanResult = document.getElementById('scan-result');
-const scanMeta = document.getElementById('scan-meta');
-const summaryText = document.getElementById('summary-text');
+function t(key) {
+  return translations[lang][key] ?? translations.en[key] ?? key;
+}
 
-const chatPanel = document.getElementById('chat-panel');
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.documentElement.lang = lang;
+}
+
+// ─── DOM refs ─────────────────────────────────────────────────
+const userEmail    = document.getElementById('user-email');
+const logoutBtn    = document.getElementById('logout');
+const langToggle   = document.getElementById('lang-toggle');
+
+const scanForm     = document.getElementById('scan-form');
+const modelSelect  = document.getElementById('model');
+const fileInput    = document.getElementById('document');
+const scanError    = document.getElementById('scan-error');
+const scanSubmit   = document.getElementById('scan-submit');
+const scanResult   = document.getElementById('scan-result');
+const scanMeta     = document.getElementById('scan-meta');
+const summaryText  = document.getElementById('summary-text');
+
 const chatMessages = document.getElementById('chat-messages');
-const chatForm = document.getElementById('chat-form');
-const chatInput = document.getElementById('chat-input');
-const chatSubmit = document.getElementById('chat-submit');
+const chatForm     = document.getElementById('chat-form');
+const chatInput    = document.getElementById('chat-input');
+const chatSubmit   = document.getElementById('chat-submit');
 
-// ---------- State ----------
-let modelsLoaded = false;
-let documentText = '';         // full extracted text from the last scan
-let chatHistory = [];          // { role, content }[]
-let chatModel = '';
+// ─── State ───────────────────────────────────────────────────
+let documentText = '';
+let chatHistory  = [];
+let chatModel    = '';
 
-// ---------- Auth ----------
+// ─── Language toggle ─────────────────────────────────────────
+langToggle.textContent = lang === 'en' ? 'ES' : 'EN';
+
+langToggle.addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  localStorage.setItem('docai-lang', lang);
+  langToggle.textContent = lang === 'en' ? 'ES' : 'EN';
+  applyTranslations();
+});
+
+// ─── Auth ────────────────────────────────────────────────────
 async function loadUser() {
   try {
     const res = await fetch('/api/auth/me');
@@ -44,9 +107,8 @@ logoutBtn.addEventListener('click', async () => {
   window.location.href = '/';
 });
 
-// ---------- Scan ----------
+// ─── Models ──────────────────────────────────────────────────
 async function loadModels() {
-  if (modelsLoaded) return;
   try {
     const res = await fetch('/api/scan/models');
     if (!res.ok) return;
@@ -59,10 +121,10 @@ async function loadModels() {
       if (model === def) opt.selected = true;
       modelSelect.appendChild(opt);
     }
-    modelsLoaded = true;
-  } catch { /* leave empty; submit will surface the error */ }
+  } catch { /* endpoint unreachable — select stays empty */ }
 }
 
+// ─── Scan ────────────────────────────────────────────────────
 function showScanError(msg) {
   scanError.textContent = msg;
   scanError.classList.add('visible');
@@ -73,26 +135,19 @@ function clearScanError() {
   scanError.classList.remove('visible');
 }
 
-navScan.addEventListener('click', () => {
-  emptyState.hidden = true;
-  workspace.hidden = false;
-  navScan.classList.add('active');
-  loadModels();
-});
-
 scanForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   clearScanError();
 
   const file = fileInput.files[0];
-  if (!file) { showScanError('Please choose a document to scan.'); return; }
+  if (!file) { showScanError(t('chooseFile')); return; }
 
   const formData = new FormData();
   formData.append('document', file);
   formData.append('model', modelSelect.value);
 
   scanSubmit.disabled = true;
-  scanSubmit.textContent = 'Summarizing…';
+  scanSubmit.textContent = t('summarizingBtn');
   scanResult.hidden = true;
 
   try {
@@ -100,34 +155,32 @@ scanForm.addEventListener('submit', async (e) => {
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      showScanError(data.error || 'Something went wrong. Please try again.');
+      showScanError(data.error || t('somethingWrong'));
       return;
     }
 
     summaryText.textContent = data.summary;
-    scanMeta.textContent =
-      `${data.filename} · ${data.model} · ${data.charCount.toLocaleString()} chars`;
+    scanMeta.textContent = `${data.filename} · ${data.model} · ${data.charCount.toLocaleString()} chars`;
     scanResult.hidden = false;
 
-    // Activate chat with the extracted document text
     documentText = data.documentText ?? '';
-    chatModel = data.model;
-    chatHistory = [];
+    chatModel    = data.model;
+    chatHistory  = [];
     clearChatMessages();
     enableChat();
   } catch {
-    showScanError('Could not reach the server. Please try again.');
+    showScanError(t('serverError'));
   } finally {
     scanSubmit.disabled = false;
-    scanSubmit.textContent = 'Summarize';
+    scanSubmit.textContent = t('summarizeBtn');
   }
 });
 
-// ---------- Chat ----------
+// ─── Chat ────────────────────────────────────────────────────
 function enableChat() {
-  chatInput.disabled = false;
+  chatInput.disabled  = false;
   chatSubmit.disabled = false;
-  chatInput.placeholder = 'Ask a question about the document…';
+  chatInput.placeholder = t('chatPlaceholder');
   chatInput.focus();
 }
 
@@ -147,7 +200,7 @@ function appendBubble(role, content) {
 function appendLoadingBubble() {
   const bubble = document.createElement('div');
   bubble.className = 'chat-bubble assistant loading';
-  bubble.textContent = 'Thinking…';
+  bubble.textContent = t('thinkingMsg');
   chatMessages.appendChild(bubble);
   chatMessages.scrollTop = chatMessages.scrollHeight;
   return bubble;
@@ -160,7 +213,7 @@ chatForm.addEventListener('submit', async (e) => {
   if (!question || !documentText) return;
 
   chatInput.value = '';
-  chatInput.disabled = true;
+  chatInput.disabled  = true;
   chatSubmit.disabled = true;
 
   appendBubble('user', question);
@@ -172,21 +225,15 @@ chatForm.addEventListener('submit', async (e) => {
     const res = await fetch('/api/chat/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        documentText,
-        messages: chatHistory,
-        model: chatModel
-      })
+      body: JSON.stringify({ documentText, messages: chatHistory, model: chatModel }),
     });
 
     const data = await res.json().catch(() => ({}));
-
     loadingBubble.remove();
 
     if (!res.ok) {
-      const errorBubble = appendBubble('assistant', data.error || 'Something went wrong.');
-      errorBubble.style.color = 'var(--danger)';
-      // Remove the last user message from history so they can retry
+      const errBubble = appendBubble('assistant', data.error || t('somethingWrong'));
+      errBubble.style.color = 'var(--danger)';
       chatHistory.pop();
       return;
     }
@@ -195,15 +242,17 @@ chatForm.addEventListener('submit', async (e) => {
     chatHistory.push({ role: 'assistant', content: data.answer });
   } catch {
     loadingBubble.remove();
-    const errorBubble = appendBubble('assistant', 'Could not reach the server. Please try again.');
-    errorBubble.style.color = 'var(--danger)';
+    const errBubble = appendBubble('assistant', t('serverError'));
+    errBubble.style.color = 'var(--danger)';
     chatHistory.pop();
   } finally {
-    chatInput.disabled = false;
+    chatInput.disabled  = false;
     chatSubmit.disabled = false;
     chatInput.focus();
   }
 });
 
-// ---------- Init ----------
+// ─── Init ────────────────────────────────────────────────────
+applyTranslations();
 loadUser();
+loadModels();

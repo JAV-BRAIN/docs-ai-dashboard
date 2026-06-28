@@ -20,9 +20,11 @@ export class FileDocumentTextExtractor extends DocumentTextExtractor {
         return buffer.toString('utf8');
 
       case '.pdf': {
-        // pdf-parse v2: instantiate with the binary data, then extract text.
         const { text } = await new PDFParse({ data: buffer }).getText();
-        return text;
+        // pdf-parse v2 adds "-- N of N --" separators even on image-only PDFs.
+        // Strip them before the empty-content check in the use case.
+        const clean = text.replace(/--\s*\d+\s*of\s*\d+\s*--/g, '').trim();
+        return clean;
       }
 
       case '.docx': {

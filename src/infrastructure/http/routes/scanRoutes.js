@@ -9,7 +9,7 @@ import { Router } from 'express';
 export function scanRoutes({ scanController, authenticate, upload }) {
   const router = Router();
 
-  router.get('/models', authenticate, scanController.models);
+  router.get('/models', scanController.models);
   router.post('/', authenticate, upload.single('document'), scanController.scan);
 
   return router;
