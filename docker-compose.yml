@@ -1,3 +1,5 @@
+name: ejercicio1
+
 services:
   app:
     build: .
