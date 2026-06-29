@@ -33,6 +33,7 @@ export const config = {
     baseUrl: process.env.LITELLM_BASE_URL ?? 'https://javbrain-litellm.up.railway.app',
     apiKey: process.env.LITELLM_API_KEY ?? '',
     defaultModel: process.env.LITELLM_MODEL ?? 'gpt-4o-mini',
+    chatDefaultModel: process.env.LITELLM_CHAT_MODEL ?? 'gpt-4o',
     allowedModels: ['gpt-4o', 'gpt-4o-mini']
   }
 };

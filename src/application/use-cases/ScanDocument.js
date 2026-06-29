@@ -26,7 +26,7 @@ export class ScanDocument {
    * @param {object} params
    * @param {object} params.file    The uploaded file descriptor (buffer + originalname + mimetype).
    * @param {string} [params.model] The requested model; falls back to the default.
-   * @returns {Promise<{ summary: string, model: string, filename: string, charCount: number }>}
+   * @returns {Promise<{ summary: string, model: string, filename: string, charCount: number, text: string }>}
    */
   async execute({ file, model }) {
     // Validate the model BEFORE touching the file or the AI: fail fast and cheap.
@@ -47,7 +47,8 @@ export class ScanDocument {
       summary,
       model: chosenModel,
       filename: file.originalname,
-      charCount: text.length
+      charCount: text.length,
+      text
     };
   }
 }

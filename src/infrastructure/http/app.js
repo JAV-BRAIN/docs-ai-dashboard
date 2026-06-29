@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import { authRoutes } from './routes/authRoutes.js';
 import { scanRoutes } from './routes/scanRoutes.js';
+import { chatRoutes } from './routes/chatRoutes.js';
 import { makeAuthenticate } from './middleware/authenticate.js';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -21,7 +22,7 @@ const publicDir = path.resolve(__dirname, '../../../public');
  * @param {import('./controllers/AuthController.js').AuthController} deps.authController
  * @param {import('../../application/ports/TokenService.js').TokenService} deps.tokenService
  */
-export function createApp({ authController, scanController, tokenService }) {
+export function createApp({ authController, scanController, chatController, tokenService }) {
   const app = express();
 
   app.use(express.json());
@@ -40,6 +41,7 @@ export function createApp({ authController, scanController, tokenService }) {
   // --- API ---
   app.use('/api/auth', authRoutes({ authController, authenticate: authenticateApi }));
   app.use('/api/scan', scanRoutes({ scanController, authenticate: authenticateApi, upload }));
+  app.use('/api/chat', chatRoutes({ chatController, authenticate: authenticateApi }));
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 
   // --- Pages ---

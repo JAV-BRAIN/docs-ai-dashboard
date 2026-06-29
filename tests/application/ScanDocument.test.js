@@ -51,7 +51,8 @@ describe('ScanDocument', () => {
       summary: 'A concise summary.',
       model: 'gpt-4o',
       filename: 'notes.txt',
-      charCount: 'Extracted document text that is long enough.'.length
+      charCount: 'Extracted document text that is long enough.'.length,
+      text: 'Extracted document text that is long enough.'
     });
   });
 
